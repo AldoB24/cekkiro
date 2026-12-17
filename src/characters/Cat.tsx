@@ -43,6 +43,14 @@ export type CatProps = {
 	magnifier?: boolean;
 	/** derajat lengan kanan diangkat (positif = naik) */
 	armRaise?: number;
+	/** 0..1 air mata terharu */
+	tears?: number;
+	/** 0..1 mulut terbuka berteriak */
+	shout?: number;
+	/** frame untuk animasi air mata */
+	frame?: number;
+	/** alis sedih/ragu */
+	worried?: boolean;
 };
 
 const DET = {coat: '#B08350', dark: '#7E5A33', hat: '#8A6A44', hatDark: '#5E452A'};
@@ -68,6 +76,10 @@ export const Cat: React.FC<CatProps> = ({
 	nose = 1,
 	magnifier = false,
 	armRaise = 0,
+	tears = 0,
+	shout = 0,
+	frame = 0,
+	worried = false,
 }) => {
 	const det = outfit === 'detective';
 	const shirt = det ? DET.coat : COLORS.jersey;
@@ -222,6 +234,12 @@ export const Cat: React.FC<CatProps> = ({
 							<path d={`M46 ${56 + squint * 12} L76 ${50 + squint * 14} M114 ${56 + squint * 12} L84 ${50 + squint * 14}`} stroke="#151520" strokeWidth={4} strokeLinecap="round" />
 						</g>
 					) : null}
+					{worried ? (
+						<g stroke="#151520" strokeWidth={4.5} strokeLinecap="round">
+							<path d="M48 50 L72 42" />
+							<path d="M112 50 L88 42" />
+						</g>
+					) : null}
 					{angry ? (
 						<g stroke="#151520" strokeWidth={5} strokeLinecap="round">
 							<path d="M48 44 L72 52" />
@@ -237,6 +255,32 @@ export const Cat: React.FC<CatProps> = ({
 						strokeWidth={2.5}
 						strokeLinecap="round"
 					/>
+					{shout > 0 ? (
+						<g>
+							<path
+								d={`M66 92 Q80 ${96 + shout * 26} 94 92 Z`}
+								fill="#5A1A24"
+								stroke="#151520"
+								strokeWidth={2.5}
+							/>
+							<ellipse cx={80} cy={92 + shout * 14} rx={7} ry={3 + shout * 3} fill="#FF5C86" />
+						</g>
+					) : null}
+					{tears > 0 ? (
+						<g opacity={Math.min(1, tears * 1.5)}>
+							<path d={`M54 76 Q50 ${90 + tears * 30} 54 ${100 + tears * 40}`} stroke="#7FD3FF" strokeWidth={6} fill="none" strokeLinecap="round" />
+							<path d={`M106 76 Q110 ${90 + tears * 30} 106 ${100 + tears * 40}`} stroke="#7FD3FF" strokeWidth={6} fill="none" strokeLinecap="round" />
+							{[0, 1].map((k) => {
+								const t = ((frame + k * 10) % 20) / 20;
+								return (
+									<g key={k}>
+										<circle cx={52 - t * 10} cy={100 + t * 60} r={5} fill="#7FD3FF" opacity={1 - t} />
+										<circle cx={108 + t * 10} cy={100 + t * 60} r={5} fill="#7FD3FF" opacity={1 - t} />
+									</g>
+								);
+							})}
+						</g>
+					) : null}
 					{tongue > 0 ? (
 						<ellipse
 							cx={80 + tongue * 9}

@@ -35,14 +35,34 @@ export const Stadium: React.FC<{
 	dim?: number;
 	flashes?: boolean;
 	emptyCrowd?: number; // 0..1 penonton hilang
-}> = ({frame, excitement = 0.5, dim = 0, flashes = true, emptyCrowd = 0}) => {
+	dusk?: boolean;
+}> = ({frame, excitement = 0.5, dim = 0, flashes = true, emptyCrowd = 0, dusk = false}) => {
 	const flicker = 0.92 + Math.sin(frame * 0.7) * 0.04 + Math.sin(frame * 1.3) * 0.03;
 	return (
 		<AbsoluteFill>
 			{/* langit malam */}
-			<AbsoluteFill style={{background: `linear-gradient(180deg, #050826 0%, ${COLORS.night} 40%, #2A1B5C 70%, #3B2470 100%)`}} />
+			<AbsoluteFill
+				style={{
+					background: dusk
+						? 'linear-gradient(180deg, #5B3C8C 0%, #C4587A 35%, #FF8E5A 62%, #FFC46B 100%)'
+						: `linear-gradient(180deg, #050826 0%, ${COLORS.night} 40%, #2A1B5C 70%, #3B2470 100%)`,
+				}}
+			/>
+			{dusk ? (
+				<div
+					style={{
+						position: 'absolute',
+						left: 380,
+						top: 300,
+						width: 320,
+						height: 320,
+						borderRadius: '50%',
+						background: 'radial-gradient(circle, #FFF1B8 0%, #FFC46B 50%, rgba(255,196,107,0) 72%)',
+					}}
+				/>
+			) : null}
 			{/* bintang */}
-			{Array.from({length: 40}).map((_, i) => (
+			{(dusk ? [] : Array.from({length: 40})).map((_, i) => (
 				<div
 					key={i}
 					style={{
@@ -89,7 +109,7 @@ export const Stadium: React.FC<{
 							height: 840,
 							borderRadius: '50%',
 							background: 'radial-gradient(circle, rgba(255,250,215,0.55) 0%, rgba(255,250,215,0.12) 35%, rgba(255,250,215,0) 65%)',
-							opacity: flicker * (1 - dim * 0.85) * (i === 0 ? 1 : 0.95),
+							opacity: flicker * (1 - dim * 0.85) * (i === 0 ? 1 : 0.95) * (dusk ? 0.25 : 1),
 						}}
 					/>
 					{/* sorot cahaya ke lapangan */}
@@ -103,7 +123,7 @@ export const Stadium: React.FC<{
 							background: 'linear-gradient(180deg, rgba(255,250,215,0.22), rgba(255,250,215,0))',
 							transform: `rotate(${i === 0 ? -24 : 24}deg)`,
 							transformOrigin: '50% 0%',
-							opacity: 1 - dim,
+							opacity: (1 - dim) * (dusk ? 0.2 : 1),
 							filter: 'blur(6px)',
 						}}
 					/>
