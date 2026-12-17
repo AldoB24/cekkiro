@@ -7,7 +7,7 @@ export type FishProps = {
 	scale?: number;
 	/** 0 = mata terbuka, 1 = menyipit tajam */
 	squint?: number;
-	mouth?: 'smirk' | 'panic' | 'scream' | 'flat';
+	mouth?: 'smirk' | 'panic' | 'scream' | 'flat' | 'hold';
 	/** 0..1 banyaknya keringat */
 	sweat?: number;
 	/** frame lokal, untuk animasi keringat & lari */
@@ -19,6 +19,14 @@ export type FishProps = {
 	rotate?: number;
 	flip?: boolean;
 	lookX?: number;
+	/** 0..1 tiap item penyamaran muncul */
+	glasses?: number;
+	mustache?: number;
+	hat?: number;
+	/** 0..1 pipi menggembung + muka memerah */
+	holdBreath?: number;
+	/** amplitudo gemetar px */
+	tremble?: number;
 };
 
 export const Fish: React.FC<FishProps> = ({
@@ -35,7 +43,13 @@ export const Fish: React.FC<FishProps> = ({
 	rotate = 0,
 	flip = false,
 	lookX = 0,
+	glasses = 0,
+	mustache = 0,
+	hat = 0,
+	holdBreath = 0,
+	tremble = 0,
 }) => {
+	const tx = tremble ? Math.sin(frame * 2.7) * tremble : 0;
 	const w = 200 * scale;
 	const h = 270 * scale;
 	const running = run !== undefined;
@@ -55,7 +69,7 @@ export const Fish: React.FC<FishProps> = ({
 				left: x - w / 2,
 				top: y - h,
 				overflow: 'visible',
-				transform: `scaleX(${flip ? -1 : 1}) rotate(${rotate}deg)`,
+				transform: `translateX(${tx}px) scaleX(${flip ? -1 : 1}) rotate(${rotate}deg)`,
 				transformOrigin: '50% 80%',
 			}}
 		>
@@ -164,6 +178,50 @@ export const Fish: React.FC<FishProps> = ({
 						<ellipse cx={103} cy={108} rx={18} ry={16} fill="#3A1A12" stroke="#4A3418" strokeWidth={3} />
 						<ellipse cx={103} cy={116} rx={10} ry={6} fill="#FF5C86" />
 					</>
+				) : null}
+				{mouth === 'hold' ? (
+					<>
+						<ellipse cx={86} cy={104} rx={10 + holdBreath * 8} ry={8 + holdBreath * 6} fill="#E0B27A" stroke="#6E5028" strokeWidth={3} />
+						<ellipse cx={120} cy={104} rx={10 + holdBreath * 8} ry={8 + holdBreath * 6} fill="#E0B27A" stroke="#6E5028" strokeWidth={3} />
+						<path d="M98 104 H108" stroke="#4A3418" strokeWidth={4} strokeLinecap="round" />
+					</>
+				) : null}
+				{holdBreath > 0 ? (
+					<path
+						d="M100 10 C150 28 162 120 146 186 C138 214 118 228 100 230 C82 228 62 214 54 186 C38 120 50 28 100 10 Z"
+						fill="#FF4D4D"
+						opacity={holdBreath * 0.35}
+					/>
+				) : null}
+				{/* penyamaran: kumis palsu */}
+				{mustache > 0 ? (
+					<g transform={`translate(103 92) scale(${mustache}) translate(-103 -92)`}>
+						<path
+							d="M103 88 C92 80 76 84 70 96 C80 92 90 96 103 96 C116 96 126 92 136 96 C130 84 114 80 103 88 Z"
+							fill="#2A1A10"
+							stroke="#120A05"
+							strokeWidth={2}
+						/>
+					</g>
+				) : null}
+				{/* penyamaran: kacamata hitam */}
+				{glasses > 0 ? (
+					<g transform={`translate(0 ${(1 - glasses) * -60})`} opacity={Math.min(1, glasses * 2)}>
+						<path d="M62 52 H148" stroke="#111" strokeWidth={5} />
+						<rect x={64} y={46} width={34} height={24} rx={8} fill="#111" />
+						<rect x={108} y={44} width={40} height={30} rx={10} fill="#111" />
+						<path d="M114 50 L124 50" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+						<path d="M70 51 L78 51" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+					</g>
+				) : null}
+				{/* penyamaran: topi fedora */}
+				{hat > 0 ? (
+					<g transform={`translate(0 ${(1 - hat) * -120})`} opacity={Math.min(1, hat * 2)}>
+						<path d="M54 30 Q100 18 146 30 L150 38 Q100 28 50 38 Z" fill="#2E2A26" />
+						<path d="M70 30 Q72 -6 100 -8 Q128 -6 130 30 Z" fill="#3C3732" stroke="#1E1B18" strokeWidth={3} />
+						<path d="M71 22 Q100 14 129 22 L130 30 Q100 22 70 30 Z" fill="#B23A3A" />
+						<path d="M100 -8 Q96 4 100 14" stroke="#1E1B18" strokeWidth={2} fill="none" />
+					</g>
 				) : null}
 				{/* keringat */}
 				{drops.map((i) => {

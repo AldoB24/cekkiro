@@ -34,7 +34,18 @@ export type CatProps = {
 	flip?: boolean;
 	rotate?: number;
 	opacity?: number;
+	/** kostum: jersey bola (ep1) atau jas detektif (ep2) */
+	outfit?: 'jersey' | 'detective';
+	/** 0..1 mata menyipit tajam */
+	squint?: number;
+	/** skala hidung untuk animasi mengendus */
+	nose?: number;
+	magnifier?: boolean;
+	/** derajat lengan kanan diangkat (positif = naik) */
+	armRaise?: number;
 };
+
+const DET = {coat: '#B08350', dark: '#7E5A33', hat: '#8A6A44', hatDark: '#5E452A'};
 
 export const Cat: React.FC<CatProps> = ({
 	x,
@@ -52,7 +63,15 @@ export const Cat: React.FC<CatProps> = ({
 	flip = false,
 	rotate = 0,
 	opacity = 1,
+	outfit = 'jersey',
+	squint = 0,
+	nose = 1,
+	magnifier = false,
+	armRaise = 0,
 }) => {
+	const det = outfit === 'detective';
+	const shirt = det ? DET.coat : COLORS.jersey;
+	const shirtDark = det ? DET.dark : COLORS.jerseyDark;
 	const w = 160 * scale;
 	const h = 230 * scale;
 	const walking = walk !== undefined;
@@ -99,36 +118,60 @@ export const Cat: React.FC<CatProps> = ({
 				<g transform={`translate(0 ${legL})`}>
 					<rect x={56} y={180} width={18} height={40} rx={8} fill={fur.base} />
 					<rect x={56} y={200} width={18} height={14} fill="#fff" />
-					<rect x={56} y={204} width={18} height={4} fill={COLORS.jersey} />
+					<rect x={56} y={204} width={18} height={4} fill={shirt} />
 					<ellipse cx={65} cy={220} rx={12} ry={6} fill={fur.base} />
 				</g>
 				<g transform={`translate(0 ${legR})`}>
 					<rect x={86} y={180} width={18} height={40} rx={8} fill={fur.base} />
 					<rect x={86} y={200} width={18} height={14} fill="#fff" />
-					<rect x={86} y={204} width={18} height={4} fill={COLORS.jersey} />
+					<rect x={86} y={204} width={18} height={4} fill={shirt} />
 					<ellipse cx={95} cy={220} rx={12} ry={6} fill={fur.base} />
 				</g>
 				{/* celana */}
 				<path d="M50 166 H110 L112 190 H84 L80 182 L76 190 H48 Z" fill="#1E1E2A" />
 				{/* lengan */}
 				<g transform={`rotate(${armSwing} 46 122)`}>
-					<path d="M48 116 L30 150" stroke={COLORS.jersey} strokeWidth={18} strokeLinecap="round" />
+					<path d="M48 116 L30 150" stroke={shirt} strokeWidth={18} strokeLinecap="round" />
 					<circle cx={29} cy={156} r={10} fill={fur.base} />
 				</g>
-				<g transform={`rotate(${-armSwing} 114 122)`}>
-					<path d="M112 116 L130 150" stroke={COLORS.jersey} strokeWidth={18} strokeLinecap="round" />
+				<g transform={`rotate(${-armSwing - armRaise} 114 122)`}>
+					<path d="M112 116 L130 150" stroke={shirt} strokeWidth={18} strokeLinecap="round" />
 					<circle cx={131} cy={156} r={10} fill={fur.base} />
+					{magnifier ? (
+						<g transform="rotate(-35 131 156)">
+							<path d="M131 156 L131 128" stroke="#5E3B1E" strokeWidth={7} strokeLinecap="round" />
+							<circle cx={131} cy={106} r={22} fill="rgba(190,230,255,0.45)" stroke="#2B2B33" strokeWidth={6} />
+							<path d="M120 98 Q126 90 136 92" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" />
+						</g>
+					) : null}
 				</g>
 				{/* jersey */}
 				<path
 					d="M46 116 Q50 106 64 104 H96 Q110 106 114 116 L110 172 H50 Z"
-					fill={COLORS.jersey}
-					stroke={COLORS.jerseyDark}
+					fill={shirt}
+					stroke={shirtDark}
 					strokeWidth={3}
 				/>
-				<path d="M66 104 Q80 116 94 104" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
-				<rect x={46} y={160} width={68} height={6} fill="#fff" opacity={0.9} />
-				<text
+				{det ? (
+					<>
+						<path d="M64 104 L80 140 L96 104" fill="#F4EFE6" stroke={DET.dark} strokeWidth={2} />
+						<path d="M64 104 L74 132 L60 128 Z M96 104 L86 132 L100 128 Z" fill={DET.dark} />
+						<path d="M80 140 V172" stroke={DET.dark} strokeWidth={3} />
+						<circle cx={74} cy={152} r={3} fill={DET.dark} />
+						<circle cx={74} cy={164} r={3} fill={DET.dark} />
+						<rect x={46} y={160} width={68} height={7} fill={DET.dark} />
+						<circle cx={98} cy={146} r={11} fill={COLORS.gold} stroke="#8A6A1E" strokeWidth={2} />
+						<text x={98} y={152} textAnchor="middle" fontFamily={BODY_FONT} fontWeight={900} fontSize={15} fill="#5E452A">
+							{number}
+						</text>
+					</>
+				) : (
+					<>
+						<path d="M66 104 Q80 116 94 104" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+						<rect x={46} y={160} width={68} height={6} fill="#fff" opacity={0.9} />
+					</>
+				)}
+				{det ? null : <text
 					x={80}
 					y={152}
 					textAnchor="middle"
@@ -140,7 +183,7 @@ export const Cat: React.FC<CatProps> = ({
 					strokeWidth={2}
 				>
 					{number}
-				</text>
+				</text>}
 				{/* kepala */}
 				<g>
 					<path d="M38 52 L44 6 L76 32 Z" fill={fur.base} />
@@ -172,6 +215,13 @@ export const Cat: React.FC<CatProps> = ({
 							<circle cx={102 + px} cy={68 + py} r={1.5 + hungry} fill="#fff" />
 						</>
 					) : null}
+					{squint > 0 ? (
+						<g fill={fur.base}>
+							<path d={`M44 ${44} H78 V${52 + squint * 14} Q61 ${46 + squint * 12} 44 ${56 + squint * 12} Z`} />
+							<path d={`M116 ${44} H82 V${52 + squint * 14} Q99 ${46 + squint * 12} 116 ${56 + squint * 12} Z`} />
+							<path d={`M46 ${56 + squint * 12} L76 ${50 + squint * 14} M114 ${56 + squint * 12} L84 ${50 + squint * 14}`} stroke="#151520" strokeWidth={4} strokeLinecap="round" />
+						</g>
+					) : null}
 					{angry ? (
 						<g stroke="#151520" strokeWidth={5} strokeLinecap="round">
 							<path d="M48 44 L72 52" />
@@ -179,7 +229,7 @@ export const Cat: React.FC<CatProps> = ({
 						</g>
 					) : null}
 					{/* hidung & mulut */}
-					<path d="M74 82 H86 L80 89 Z" fill="#FF7FA0" />
+					<path d="M74 82 H86 L80 89 Z" fill="#FF7FA0" transform={`translate(80 85) scale(${nose}) translate(-80 -85)`} />
 					<path
 						d="M70 92 Q75 99 80 92 Q85 99 90 92"
 						fill="none"
@@ -213,6 +263,15 @@ export const Cat: React.FC<CatProps> = ({
 						<path d="M104 88 L132 82" />
 						<path d="M104 93 L132 95" />
 					</g>
+					{det ? (
+						<g>
+							<path d="M40 44 Q42 10 80 8 Q118 10 120 44 Z" fill={DET.hat} stroke={DET.hatDark} strokeWidth={3} />
+							<path d="M48 40 Q80 30 112 40" stroke={DET.hatDark} strokeWidth={3} fill="none" />
+							<path d="M80 8 V40 M60 14 Q62 30 58 42 M100 14 Q98 30 102 42" stroke={DET.hatDark} strokeWidth={2} fill="none" opacity={0.6} />
+							<path d="M34 46 Q80 34 126 46 Q122 54 80 48 Q38 54 34 46 Z" fill={DET.hatDark} />
+							<circle cx={80} cy={8} r={5} fill={DET.hatDark} />
+						</g>
+					) : null}
 				</g>
 			</g>
 		</svg>

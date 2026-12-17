@@ -1,24 +1,24 @@
 import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {CAPTION_PAGES} from '../data/captions';
+import {CAPTION_PAGES, Word} from '../data/captions';
 import {BODY_FONT} from '../fonts';
 import {COLORS} from '../lib';
 
 /** Subtitle ala TikTok: per halaman, kata aktif di-highlight & membesar */
-export const Captions: React.FC<{top?: number}> = ({top = 1400}) => {
+export const Captions: React.FC<{top?: number; pages?: Word[][]}> = ({top = 1400, pages = CAPTION_PAGES}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const t = frame / fps;
 
-	const idx = CAPTION_PAGES.findIndex((page, i) => {
+	const idx = pages.findIndex((page, i) => {
 		const start = page[0][1] - 0.05;
-		const next = CAPTION_PAGES[i + 1];
+		const next = pages[i + 1];
 		const lastEnd = page[page.length - 1][2];
 		const end = next ? Math.min(next[0][1] - 0.05, lastEnd + 0.6) : lastEnd + 0.8;
 		return t >= start && t < end;
 	});
 	if (idx === -1) return null;
-	const page = CAPTION_PAGES[idx];
+	const page = pages[idx];
 	const pageStart = Math.round((page[0][1] - 0.05) * fps);
 	const pop = spring({frame: frame - pageStart, fps, config: {damping: 12, stiffness: 260}});
 

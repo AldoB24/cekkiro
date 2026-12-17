@@ -11,6 +11,7 @@ export type RefereeProps = {
 	flip?: boolean;
 	rotate?: number;
 	hungry?: number;
+	lookY?: number;
 };
 
 export const Referee: React.FC<RefereeProps> = ({
@@ -23,7 +24,9 @@ export const Referee: React.FC<RefereeProps> = ({
 	flip = false,
 	rotate = 0,
 	hungry = 0,
+	lookY = 0,
 }) => {
+	const ly = lookY * 8;
 	const w = 240 * scale;
 	const h = 280 * scale;
 	const running = run !== undefined;
@@ -86,10 +89,10 @@ export const Referee: React.FC<RefereeProps> = ({
 				<ellipse cx={90} cy={104} rx={10} ry={6} fill="#FF9DB0" opacity={0.6} />
 				<ellipse cx={150} cy={104} rx={10} ry={6} fill="#FF9DB0" opacity={0.6} />
 				{/* mata + kacamata */}
-				<circle cx={98} cy={70} r={7 + hungry * 4} fill="#151520" />
-				<circle cx={142} cy={70} r={7 + hungry * 4} fill="#151520" />
-				<circle cx={96} cy={67} r={2.5 + hungry * 1.5} fill="#fff" />
-				<circle cx={140} cy={67} r={2.5 + hungry * 1.5} fill="#fff" />
+				<circle cx={98} cy={70 + ly} r={7 + hungry * 4} fill="#151520" />
+				<circle cx={142} cy={70 + ly} r={7 + hungry * 4} fill="#151520" />
+				<circle cx={96} cy={67 + ly} r={2.5 + hungry * 1.5} fill="#fff" />
+				<circle cx={140} cy={67 + ly} r={2.5 + hungry * 1.5} fill="#fff" />
 				<circle cx={98} cy={70} r={20} fill="rgba(170,220,255,0.35)" stroke="#151520" strokeWidth={5} />
 				<circle cx={142} cy={70} r={20} fill="rgba(170,220,255,0.35)" stroke="#151520" strokeWidth={5} />
 				<path d="M118 70 H122" stroke="#151520" strokeWidth={5} />
